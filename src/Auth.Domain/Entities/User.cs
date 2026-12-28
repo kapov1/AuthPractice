@@ -7,12 +7,14 @@ public class User
 {
     public string Username { get; private set; } = string.Empty;
     public string PasswordHash { get; private set; } = string.Empty;
-    public string Role { get; private set; } = UserRoles.User;
+    public IReadOnlyList<string> Roles => _roles.AsReadOnly();
     public string Name { get; private set; } = string.Empty;
     public string Email { get; private set; } = string.Empty;
     public string? Description { get; private set; }
     public int Age { get; private set; }
     public int Id { get; private set; }
+
+    private readonly List<string> _roles = [UserRoles.User];
 
     public User(
         string username,
@@ -53,11 +55,31 @@ public class User
         Name = name;
     }
 
-    public void ChangeRole(string role)
+    public void AddRole(string role)
     {
         UserValidation.ValidateRole(role);
 
-        Role = role;
+        if (HasRole(role))
+        {
+            throw new InvalidOperationException("Role is already added.");
+        }
+
+        _roles.Add(role);
+    }
+
+    public void RemoveRole(string role)
+    {
+        if (!HasRole(role))
+        {
+            throw new InvalidOperationException("User does not have this role.");
+        }
+
+        _roles.Remove(role);
+    }
+
+    public bool HasRole(string role)
+    {
+        return _roles.Contains(role);
     }
 
     public void ChangeEmail(string email)

@@ -143,7 +143,7 @@ public class UserService(
         {
             Id = user.Id,
             Username = user.Username,
-            Role = user.Role,
+            Roles = user.Roles.ToArray(),
             Name = user.Name,
             Email = user.Email,
             Description = user.Description,
