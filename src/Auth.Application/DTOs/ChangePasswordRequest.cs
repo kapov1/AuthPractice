@@ -10,6 +10,6 @@ public class ChangePasswordRequest
     public string CurrentPassword { get; set; } = string.Empty;
 
     [Required]
-    [StringLength(UserValidation.MaxPasswordLength)]
+    [StringLength(UserValidation.MaxPasswordLength, MinimumLength = UserValidation.MinPasswordLength)]
     public string NewPassword { get; set; } = string.Empty;
 }

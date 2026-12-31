@@ -70,6 +70,11 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .HasColumnName("age")
             .IsRequired();
 
+        builder.Property(u => u.CreatedAt)
+            .HasColumnName("created_at")
+            .HasDefaultValueSql("now()")
+            .ValueGeneratedOnAdd();
+
         builder.HasIndex(u => u.Username)
             .IsUnique()
             .HasDatabaseName("ix_username");

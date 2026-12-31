@@ -9,4 +9,5 @@ public class UserResponse
     public string Email { get; set; } = string.Empty;
     public string? Description { get; set; }
     public int Age { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
 }

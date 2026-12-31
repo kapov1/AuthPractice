@@ -5,7 +5,7 @@ namespace Auth.Application.Services;
 
 public interface IUserService
 {
-    Task<Result> DeleteAccountAsync(int id, CancellationToken cancellationToken);
+    Task<Result> DeleteAccountAsync(int id, DeleteAccountRequest request, CancellationToken cancellationToken);
 
     Task<Result<UserResponse>> GetUserAsync(int id, CancellationToken cancellationToken);
 

@@ -5,14 +5,15 @@ namespace Auth.Domain.Entities;
 
 public class User
 {
+    public int Id { get; private set; }
     public string Username { get; private set; } = string.Empty;
+    public string Email { get; private set; } = string.Empty;
     public string PasswordHash { get; private set; } = string.Empty;
     public IReadOnlyList<string> Roles => _roles.AsReadOnly();
     public string Name { get; private set; } = string.Empty;
-    public string Email { get; private set; } = string.Empty;
     public string? Description { get; private set; }
     public int Age { get; private set; }
-    public int Id { get; private set; }
+    public DateTimeOffset CreatedAt { get; private set; }
 
     private readonly List<string> _roles = [UserRoles.User];
 
@@ -68,7 +69,14 @@ public class User
     }
 
     public void RemoveRole(string role)
-    {
+    {   
+        UserValidation.ValidateRole(role);
+
+        if (role == UserRoles.User)
+        {
+            throw new InvalidOperationException("Cannot remove the base role.");
+        }
+
         if (!HasRole(role))
         {
             throw new InvalidOperationException("User does not have this role.");

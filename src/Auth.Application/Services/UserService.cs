@@ -116,12 +116,17 @@ public class UserService(
         return Result.Success();
     }
 
-    public async Task<Result> DeleteAccountAsync(int id, CancellationToken cancellationToken)
+    public async Task<Result> DeleteAccountAsync(int id, DeleteAccountRequest request, CancellationToken cancellationToken)
     {
         var user = await userRepository.GetByIdAsync(id, cancellationToken);
         if (user is null)
         {
             return Result.Failure(ErrorType.NotFound);
+        }
+
+        if (!passwordHasher.Verify(request.Password, user.PasswordHash))
+        {
+            return Result.Failure(ErrorType.Unauthenticated);
         }
 
         await userRepository.DeleteAsync(user, cancellationToken);
@@ -147,7 +152,8 @@ public class UserService(
             Name = user.Name,
             Email = user.Email,
             Description = user.Description,
-            Age = user.Age
+            Age = user.Age,
+            CreatedAt = user.CreatedAt
         });
     }
 }
