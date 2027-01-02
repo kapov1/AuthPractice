@@ -16,6 +16,11 @@ public class AdminUserService(IUserRepository userRepository) : IAdminUserServic
             return Result.Failure(ErrorType.Validation);
         }
 
+        if (role == UserRoles.User || !UserValidation.IsValidRole(role))
+        {
+            return Result.Failure(ErrorType.Validation);
+        }
+
         var adminValidationResult = await AdimnValidate(adminId, cancellationToken);
         if (adminValidationResult.IsFailure)
         {
@@ -99,7 +104,12 @@ public class AdminUserService(IUserRepository userRepository) : IAdminUserServic
         }
 
         await userRepository.DeleteAsync(account, cancellationToken);
-        await userRepository.SaveChangesAsync(cancellationToken);
+        
+        var saveChangesResult = await userRepository.SaveChangesAsync(cancellationToken);
+        if (saveChangesResult.IsFailure && saveChangesResult.ErrorType == ErrorType.ConcurrencyConflict)
+        {
+            return Result.Failure(ErrorType.NotFound);
+        }
 
         return Result.Success();
     }
@@ -132,6 +142,11 @@ public class AdminUserService(IUserRepository userRepository) : IAdminUserServic
     public async Task<Result> RemoveRoleAsync(int adminId, int userId, string role, CancellationToken cancellationToken)
     {
         if (adminId == userId)
+        {
+            return Result.Failure(ErrorType.Validation);
+        }
+
+        if (role == UserRoles.User || !UserValidation.IsValidRole(role))
         {
             return Result.Failure(ErrorType.Validation);
         }

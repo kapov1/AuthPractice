@@ -7,7 +7,7 @@ public static class UserValidation
     public const int MinUsernameLength = 3;
     public const int MaxUsernameLength = 25;
     public const int MinPasswordLength = 8;
-    public const int MaxPasswordLength = 25;
+    public const int MaxPasswordLength = 64;
     public const int MinNameLength = 1;
     public const int MaxNameLength = 50;
     public const int MinEmailLength = 3;

@@ -45,12 +45,17 @@ public class AuthService(
             description: request.Description);
 
         await userRepository.AddAsync(user, cancellationToken);
-        await userRepository.SaveChangesAsync(cancellationToken);
+        
+        var saveChangesResult = await userRepository.SaveChangesAsync(cancellationToken);
+        if (saveChangesResult.IsFailure)
+        {
+            return Result<AuthResponse>.Failure(saveChangesResult.ErrorType);
+        }
 
         var token = tokenGenerator.Generate(user);
 
         return Result<AuthResponse>.Success(new AuthResponse { Token = token });
-    }
+        }
 
     private async Task<ErrorType> CheckConflictsAsync(RegisterRequest request, CancellationToken cancellationToken)
     {
@@ -62,5 +67,5 @@ public class AuthService(
 
         return ErrorType.None;
     }
-    
+
 }

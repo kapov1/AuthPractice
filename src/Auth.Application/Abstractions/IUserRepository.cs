@@ -1,3 +1,4 @@
+using Auth.Application.Common.Results;
 using Auth.Application.DTOs;
 using Auth.Domain.Entities;
 
@@ -17,5 +18,5 @@ public interface IUserRepository
 
     Task DeleteAsync(User user, CancellationToken cancellationToken);
 
-    Task<int> SaveChangesAsync(CancellationToken cancellationToken);
+    Task<Result<int>> SaveChangesAsync(CancellationToken cancellationToken);
 }

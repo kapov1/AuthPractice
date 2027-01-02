@@ -2,9 +2,11 @@ using System.ComponentModel;
 using System.Linq.Expressions;
 using Auth.Application.Abstractions;
 using Auth.Application.Common.Enums;
+using Auth.Application.Common.Results;
 using Auth.Application.DTOs;
 using Auth.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Auth.Infrastructure.Persistence;
 
@@ -60,9 +62,22 @@ public class UserRepository(AppDbContext dbContext) : IUserRepository
         };
     }   
 
-    public async Task<int> SaveChangesAsync(CancellationToken cancellationToken)
+    public async Task<Result<int>> SaveChangesAsync(CancellationToken cancellationToken)
     {
-        return await dbContext.SaveChangesAsync(cancellationToken);
+        try
+        {
+            return Result<int>.Success(await dbContext.SaveChangesAsync(cancellationToken));
+        }
+        catch (DbUpdateException ex) when (
+            ex.InnerException is PostgresException postgresException
+            && postgresException.SqlState == PostgresErrorCodes.UniqueViolation)
+        {
+            return Result<int>.Failure(ErrorType.Conflict);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Result<int>.Failure(ErrorType.ConcurrencyConflict);
+        }
     }
 
     private static IQueryable<User> ApplySorting(IQueryable<User> query, UserSortBy[] sortBy, ListSortDirection sortDirection)

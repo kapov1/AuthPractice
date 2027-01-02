@@ -6,5 +6,6 @@ public enum ErrorType
     Unauthenticated,
     Conflict,
     NotFound,
-    Validation
+    Validation,
+    ConcurrencyConflict
 }

@@ -33,7 +33,12 @@ public class UserService(
         }
 
         user.ChangeEmail(email);
-        await userRepository.SaveChangesAsync(cancellationToken);
+
+        var saveChangesResult = await userRepository.SaveChangesAsync(cancellationToken);
+        if (saveChangesResult.IsFailure && saveChangesResult.ErrorType == ErrorType.Conflict)
+        {
+            return Result.Failure(saveChangesResult.ErrorType);
+        }
 
         return Result.Success();
     }
@@ -111,7 +116,12 @@ public class UserService(
         }
 
         user.ChangeUsername(username);
-        await userRepository.SaveChangesAsync(cancellationToken);
+
+        var saveChangesResult = await userRepository.SaveChangesAsync(cancellationToken);
+        if (saveChangesResult.IsFailure && saveChangesResult.ErrorType == ErrorType.Conflict)
+        {
+            return Result.Failure(saveChangesResult.ErrorType);
+        }
 
         return Result.Success();
     }
@@ -130,7 +140,12 @@ public class UserService(
         }
 
         await userRepository.DeleteAsync(user, cancellationToken);
-        await userRepository.SaveChangesAsync(cancellationToken);
+
+        var saveChangesResult = await userRepository.SaveChangesAsync(cancellationToken);
+        if (saveChangesResult.IsFailure && saveChangesResult.ErrorType == ErrorType.ConcurrencyConflict)
+        {
+            return Result.Failure(ErrorType.NotFound);
+        }
 
         return Result.Success();
     }

@@ -47,7 +47,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .HasColumnName("password_hash")
             .IsRequired();
 
-        builder.Property(u => u.Roles)
+        builder.PrimitiveCollection(u => u.Roles)
             .HasColumnName("roles")
             .HasColumnType("text[]")
             .IsRequired();
